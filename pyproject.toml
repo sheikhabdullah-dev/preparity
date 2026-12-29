@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "preparity"
+description = "Find out how a photo was turned into a model's input tensor, from the numbers alone."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Sheikh Abdullah" }]
+keywords = ["computer-vision", "preprocessing", "deployment", "onnx", "tflite", "opencv", "pytorch", "debugging"]
+dependencies = ["numpy>=2", "pillow>=11"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest>=8", "opencv-python-headless>=4.10", "torchvision>=0.20"]
+
+[project.scripts]
+preparity = "preparity.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "preparity.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S", "C4", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S311"]
