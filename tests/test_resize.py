@@ -13,6 +13,7 @@ BY_NAME = {method.name: method for method in METHODS}
 RANDOM = np.random.default_rng(7)
 SIZES = [tuple(int(side) for side in RANDOM.integers(16, 400, 4)) for _ in range(12)]
 SHRINKING = [(max(a, c), max(b, d), min(a, c), min(b, d)) for a, b, c, d in SIZES]
+EXACT = f"nearest pixel to the centre, {'stepped' if int(cv2.__version__.split('.')[0]) >= 5 else 'fixed point'}"
 NOISE = RANDOM.integers(0, 256, (400, 400, 3), np.uint8)
 
 
@@ -47,7 +48,7 @@ def test_pillow(name, library, size):
         ("bicubic, not smoothed", cv2.INTER_CUBIC),
         ("Lanczos, not smoothed", cv2.INTER_LANCZOS4),
         ("nearest pixel", cv2.INTER_NEAREST),
-        ("nearest pixel to the centre, stepped", cv2.INTER_NEAREST_EXACT),
+        (EXACT, cv2.INTER_NEAREST_EXACT),
     ],
 )
 def test_opencv(name, library, size):

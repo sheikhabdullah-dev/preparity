@@ -111,6 +111,12 @@ def _nearest_stepped(size: int, out: int) -> np.ndarray:
     return _pick(np.cumsum(np.r_[step / 2, np.full(out - 1, step)]).astype(int), size)
 
 
+def _nearest_fixed_point(size: int, out: int) -> np.ndarray:
+    """The same with the step rounded to 1/65536 pixel."""
+    step = ((size << 16) + out // 2) // out
+    return _pick((np.arange(out) * step + step // 2 - size % 2) >> 16, size)
+
+
 def _area(size: int, out: int) -> np.ndarray:
     edges = np.arange(out + 1) * (size / out)
     pixel = np.arange(size)
@@ -165,8 +171,14 @@ METHODS = [
     Method("nearest pixel to the centre", "PyTorch nearest-exact, TensorFlow 2", _nearest_single(0.5), False),
     Method(
         "nearest pixel to the centre, stepped",
-        "Pillow NEAREST, OpenCV INTER_NEAREST_EXACT",
+        "Pillow NEAREST, OpenCV 5 INTER_NEAREST_EXACT",
         _nearest_stepped,
+        False,
+    ),
+    Method(
+        "nearest pixel to the centre, fixed point",
+        "OpenCV 4 INTER_NEAREST_EXACT",
+        _nearest_fixed_point,
         False,
     ),
 ]

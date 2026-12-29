@@ -78,7 +78,7 @@ assert compare(photo, expected, actual).same  # in a test
 |---|---|
 | Turn | upright, turned by 90, 180 or 270 degrees, mirrored, a photo's EXIF rotation ignored |
 | Size | stretched; resized, then the middle cut out; the middle cut out, then resized; padded to a square or another shape |
-| Method | 15 ways to resize, as Pillow, OpenCV, PyTorch and TensorFlow do it |
+| Method | 16 ways to resize, as Pillow, OpenCV, PyTorch and TensorFlow do it |
 | Channels | any order of red, green and blue; grey in four mixes |
 | Values | 15 usual ranges, such as ImageNet or CLIP mean and std, -1 to 1, 0 to 255 and int8; any other mean and std as numbers |
 | Layout | channels first or last, or one read as the other |

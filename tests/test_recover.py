@@ -71,6 +71,33 @@ def test_turned_images(photo, orientation):
     assert recipe.normalisation == "-1 to 1"
 
 
+def test_turns_mean_what_their_names_say():
+    image = np.arange(6).reshape(2, 3, 1)
+    names = {name: turn(image, orientation) for orientation, name in TURNS.items()}
+    assert np.array_equal(
+        names["turned 90 degrees to the left"], cv2.rotate(image, cv2.ROTATE_90_COUNTERCLOCKWISE)[..., None]
+    )
+    assert np.array_equal(
+        names["turned 90 degrees to the right"], cv2.rotate(image, cv2.ROTATE_90_CLOCKWISE)[..., None]
+    )
+    assert np.array_equal(names["mirrored left to right"], image[:, ::-1])
+    assert np.array_equal(names["mirrored top to bottom"], image[::-1])
+
+
+@pytest.mark.parametrize(
+    ("name", "mean", "std"),
+    [
+        ("CLIP mean and std", (0.48145466, 0.4578275, 0.40821073), (0.26862954, 0.26130258, 0.27577711)),
+        ("ImageNet mean only, on 0 to 1", (0.485, 0.456, 0.406), 1),
+        ("divided by 255 twice", 0, 255),
+        ("(level - mean) / std with mean 51, 76.5, 102 and std 76.5, 76.5, 102", (0.2, 0.3, 0.4), (0.3, 0.3, 0.4)),
+    ],
+)
+def test_values(photo, name, mean, std):
+    pixels = cv2.resize(photo, (96, 96), interpolation=cv2.INTER_AREA)
+    assert recover(photo, (pixels / 255 - np.array(mean)) / np.array(std)).normalisation == name
+
+
 @pytest.mark.parametrize("layout", LAYOUTS)
 def test_layouts(photo, layout):
     pixels = np.asarray(Image.fromarray(photo).resize((128, 192), Image.Resampling.BICUBIC))
@@ -85,6 +112,13 @@ def test_cut_first_then_resized(photo):
     recipe = recover(photo, cv2.resize(square, (96, 96), interpolation=cv2.INTER_CUBIC).astype(np.float32))
     assert recipe.exact
     assert recipe.geometry.cut == (125, 25, 475, 375)
+
+
+def test_a_cut_that_is_a_pixel_off_on_two_sides_at_first(photo):
+    square = photo[25:374, 125:474].copy()
+    recipe = recover(photo, cv2.resize(square, (96, 96), interpolation=cv2.INTER_NEAREST).astype(np.float32))
+    assert recipe.exact
+    assert recipe.geometry.cut == (125, 25, 474, 374)
 
 
 def test_grey_and_quantised(photo):
